@@ -6,15 +6,14 @@
 
 using namespace std;
 
-
+// node Doubly Linked List: satu node = satu destinasi
 struct NodeDestinasi
 {
     string nama;
-    string status; 
+    string status;
     NodeDestinasi *prev;
     NodeDestinasi *next;
 
-  
     NodeDestinasi(string namaDestinasi)
     {
         nama = namaDestinasi;
