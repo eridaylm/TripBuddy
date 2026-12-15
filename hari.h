@@ -1,98 +1,82 @@
 #ifndef HARI_H
 #define HARI_H
 
-#include "Destinasi.h"
+#include "tanggal.h"
+#include "kelompok.h"
 
+// satu tanggal dalam rentang perjalanan, bisa punya banyak kelompok
 struct NodeHari
 {
-    int noHari;
-    NodeDestinasi *headDestinasi; // Menunjuk ke head DLL destinasi hari ini
+    Tanggal tanggal;
+    int hariKe;
+    NodeKelompok *headKelompok;
     NodeHari *next;
 
-    NodeHari(int nomor)
+    NodeHari(Tanggal tgl, int urutan)
     {
-        noHari = nomor;
-        headDestinasi = nullptr;
+        tanggal = tgl;
+        hariKe = urutan;
+        headKelompok = nullptr;
         next = nullptr;
     }
 
-    void tambahDestinasi(string nama)
+    NodeKelompok *cariKelompok(string nama)
     {
-        NodeDestinasi *nodeBaru = new NodeDestinasi(nama);
-
-        if (headDestinasi == nullptr)
-        {
-            headDestinasi = nodeBaru;
-        }
-        else
-        {
-            NodeDestinasi *temp = headDestinasi;
-            while (temp->next != nullptr)
-            {
-                temp = temp->next;
-            }
-            temp->next = nodeBaru;
-            nodeBaru->prev = temp;
-        }
-        cout << "[+] Destinasi \"" << nama << "\" berhasil ditambahkan ke Hari " << noHari << ".\n";
-    }
-
-    void hapusDestinasi(string nama)
-    {
-        if (headDestinasi == nullptr)
-        {
-            cout << "[!] Daftar destinasi pada Hari " << noHari << " masih kosong.\n";
-            return;
-        }
-
-        NodeDestinasi *temp = headDestinasi;
+        NodeKelompok *temp = headKelompok;
         while (temp != nullptr && temp->nama != nama)
         {
             temp = temp->next;
         }
+        return temp;
+    }
 
-        if (temp == nullptr)
+    void tambahKelompok(string nama, string tourGuide)
+    {
+        if (cariKelompok(nama) != nullptr)
         {
-            cout << "[!] Destinasi \"" << nama << "\" tidak ditemukan pada Hari " << noHari << ".\n";
+            cout << "[!] Kelompok " << nama << " sudah ada di tanggal " << formatTanggal(tanggal) << ".\n";
             return;
         }
 
-        if (temp == headDestinasi)
+        NodeKelompok *baru = new NodeKelompok(nama, tourGuide);
+        if (headKelompok == nullptr)
         {
-            headDestinasi = temp->next;
-            if (headDestinasi != nullptr)
-            {
-                headDestinasi->prev = nullptr;
-            }
+            headKelompok = baru;
         }
         else
         {
-            temp->prev->next = temp->next;
-            if (temp->next != nullptr)
+            NodeKelompok *temp = headKelompok;
+            while (temp->next != nullptr)
             {
-                temp->next->prev = temp->prev;
+                temp = temp->next;
             }
+            temp->next = baru;
         }
-
-        delete temp;
-        cout << "[-] Destinasi \"" << nama << "\" berhasil dihapus dari Hari " << noHari << ".\n";
+        cout << "[+] Kelompok " << nama << " (guide: " << tourGuide << ") dibuat pada "
+             << formatTanggal(tanggal) << ".\n";
     }
 
-    void tampilkanDestinasi()
+    void tampilkan()
     {
-        if (headDestinasi == nullptr)
+        cout << ">> HARI " << hariKe << " - " << formatTanggal(tanggal) << "\n";
+        if (headKelompok == nullptr)
         {
-            cout << "   (Belum ada destinasi)\n";
+            cout << "   (Belum ada kelompok)\n";
             return;
         }
-
-        NodeDestinasi *temp = headDestinasi;
-        int urutan = 1;
-        while (temp != nullptr)
+        for (NodeKelompok *temp = headKelompok; temp != nullptr; temp = temp->next)
         {
-            cout << "   " << urutan++ << ". " << temp->nama
-                 << " [Status: " << temp->status << "]\n";
-            temp = temp->next;
+            temp->tampilkan();
+        }
+    }
+
+    ~NodeHari()
+    {
+        while (headKelompok != nullptr)
+        {
+            NodeKelompok *hapus = headKelompok;
+            headKelompok = headKelompok->next;
+            delete hapus;
         }
     }
 };
