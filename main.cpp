@@ -1,44 +1,35 @@
-#include "Itinerary.h"
+#include "itinerary.h"
 
 int main()
 {
-    //Inisialisasi & Tambah Hari
     ListItinerary tripBuddy;
 
-    cout << "=== INISIALISASI HARI PERJALANAN ===\n";
-    tripBuddy.tambahHari(); // Hari 1
-    tripBuddy.tambahHari(); // Hari 2
-    cout << "\n";
+    // belum ada rentang tanggal, harus ditolak
+    cout << "=== COBA TAMBAH DESTINASI SEBELUM ATUR TANGGAL ===\n";
+    tripBuddy.tambahDestinasi({5, 12, 2026}, "A", "Candi Borobudur");
 
-    //Cari Hari & Isi Destinasi Hari 1
-    cout << "=== MENAMBAHKAN DESTINASI ===\n";
-    NodeHari *hari1 = tripBuddy.cariHari(1);
-    if (hari1 != nullptr)
-    {
-        hari1->tambahDestinasi("Candi Borobudur");
-        hari1->tambahDestinasi("Museum Ullen Sentalu");
-        hari1->tambahDestinasi("Jalan Malioboro");
-    }
+    cout << "\n=== ATUR RENTANG TANGGAL ===\n";
+    tripBuddy.aturRentang({5, 12, 2026}, {7, 12, 2026});
 
-    //Isi Destinasi Hari 2 & Tampilkan Semua
-    NodeHari *hari2 = tripBuddy.cariHari(2);
-    if (hari2 != nullptr)
-    {
-        hari2->tambahDestinasi("Keraton Yogyakarta");
-        hari2->tambahDestinasi("Taman Sari");
-        hari2->tambahDestinasi("Pantai Parangtritis");
-    }
+    cout << "\n=== KELOMPOK & TOUR GUIDE ===\n";
+    tripBuddy.tambahKelompok({5, 12, 2026}, "A", "Pak Budi");
+    tripBuddy.tambahKelompok({5, 12, 2026}, "B", "Bu Sari");
+    tripBuddy.tambahKelompok({6, 12, 2026}, "A", "Pak Budi");
+
+    cout << "\n=== MENAMBAHKAN DESTINASI ===\n";
+    tripBuddy.tambahDestinasi({5, 12, 2026}, "A", "Candi Borobudur");
+    tripBuddy.tambahDestinasi({5, 12, 2026}, "A", "Museum Ullen Sentalu");
+    tripBuddy.tambahDestinasi({5, 12, 2026}, "B", "Keraton Yogyakarta");
+    tripBuddy.tambahDestinasi({5, 12, 2026}, "B", "Taman Sari");
+    tripBuddy.tambahDestinasi({6, 12, 2026}, "A", "Pantai Parangtritis");
+    tripBuddy.tambahDestinasi({9, 12, 2026}, "A", "Jalan Malioboro"); // di luar rentang
 
     tripBuddy.tampilkanSemuaItinerary();
 
-    //Hapus Destinasi & Tampilkan Hasil Akhir
     cout << "\n=== MENGHAPUS DESTINASI ===\n";
-    if (hari1 != nullptr)
-    {
-        hari1->hapusDestinasi("Museum Ullen Sentalu");
-    }
+    tripBuddy.hapusDestinasi({5, 12, 2026}, "A", "Museum Ullen Sentalu");
 
     tripBuddy.tampilkanSemuaItinerary();
 
     return 0;
-}   
+}
