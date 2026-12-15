@@ -1,82 +1,98 @@
 #ifndef HARI_H
 #define HARI_H
 
-#include "tanggal.h"
-#include "kelompok.h"
+#include "Destinasi.h"
 
-// satu tanggal dalam rentang perjalanan, bisa punya banyak kelompok
 struct NodeHari
 {
-    Tanggal tanggal;
-    int hariKe;
-    NodeKelompok *headKelompok;
+    int noHari;
+    NodeDestinasi *headDestinasi; // Menunjuk ke head DLL destinasi hari ini
     NodeHari *next;
 
-    NodeHari(Tanggal tgl, int urutan)
+    NodeHari(int nomor)
     {
-        tanggal = tgl;
-        hariKe = urutan;
-        headKelompok = nullptr;
+        noHari = nomor;
+        headDestinasi = nullptr;
         next = nullptr;
     }
 
-    NodeKelompok *cariKelompok(string nama)
+    void tambahDestinasi(string nama)
     {
-        NodeKelompok *temp = headKelompok;
-        while (temp != nullptr && temp->nama != nama)
-        {
-            temp = temp->next;
-        }
-        return temp;
-    }
+        NodeDestinasi *nodeBaru = new NodeDestinasi(nama);
 
-    void tambahKelompok(string nama, string tourGuide)
-    {
-        if (cariKelompok(nama) != nullptr)
+        if (headDestinasi == nullptr)
         {
-            cout << "[!] Kelompok " << nama << " sudah ada di tanggal " << formatTanggal(tanggal) << ".\n";
-            return;
-        }
-
-        NodeKelompok *baru = new NodeKelompok(nama, tourGuide);
-        if (headKelompok == nullptr)
-        {
-            headKelompok = baru;
+            headDestinasi = nodeBaru;
         }
         else
         {
-            NodeKelompok *temp = headKelompok;
+            NodeDestinasi *temp = headDestinasi;
             while (temp->next != nullptr)
             {
                 temp = temp->next;
             }
-            temp->next = baru;
+            temp->next = nodeBaru;
+            nodeBaru->prev = temp;
         }
-        cout << "[+] Kelompok " << nama << " (guide: " << tourGuide << ") dibuat pada "
-             << formatTanggal(tanggal) << ".\n";
+        cout << "[+] Destinasi \"" << nama << "\" berhasil ditambahkan ke Hari " << noHari << ".\n";
     }
 
-    void tampilkan()
+    void hapusDestinasi(string nama)
     {
-        cout << ">> HARI " << hariKe << " - " << formatTanggal(tanggal) << "\n";
-        if (headKelompok == nullptr)
+        if (headDestinasi == nullptr)
         {
-            cout << "   (Belum ada kelompok)\n";
+            cout << "[!] Daftar destinasi pada Hari " << noHari << " masih kosong.\n";
             return;
         }
-        for (NodeKelompok *temp = headKelompok; temp != nullptr; temp = temp->next)
+
+        NodeDestinasi *temp = headDestinasi;
+        while (temp != nullptr && temp->nama != nama)
         {
-            temp->tampilkan();
+            temp = temp->next;
         }
+
+        if (temp == nullptr)
+        {
+            cout << "[!] Destinasi \"" << nama << "\" tidak ditemukan pada Hari " << noHari << ".\n";
+            return;
+        }
+
+        if (temp == headDestinasi)
+        {
+            headDestinasi = temp->next;
+            if (headDestinasi != nullptr)
+            {
+                headDestinasi->prev = nullptr;
+            }
+        }
+        else
+        {
+            temp->prev->next = temp->next;
+            if (temp->next != nullptr)
+            {
+                temp->next->prev = temp->prev;
+            }
+        }
+
+        delete temp;
+        cout << "[-] Destinasi \"" << nama << "\" berhasil dihapus dari Hari " << noHari << ".\n";
     }
 
-    ~NodeHari()
+    void tampilkanDestinasi()
     {
-        while (headKelompok != nullptr)
+        if (headDestinasi == nullptr)
         {
-            NodeKelompok *hapus = headKelompok;
-            headKelompok = headKelompok->next;
-            delete hapus;
+            cout << "   (Belum ada destinasi)\n";
+            return;
+        }
+
+        NodeDestinasi *temp = headDestinasi;
+        int urutan = 1;
+        while (temp != nullptr)
+        {
+            cout << "   " << urutan++ << ". " << temp->nama
+                 << " [Status: " << temp->status << "]\n";
+            temp = temp->next;
         }
     }
 };
