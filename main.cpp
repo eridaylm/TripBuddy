@@ -47,123 +47,20 @@ bool inputTanggal(string pesan, Tanggal &t)
     }
 }
 
-// ---------- BANTUAN KELOMPOK ----------
+// ---------- DESTINASI ----------
 
-int jumlahKelompok(NodeHari *hari)
+void tambahDestinasi(ListItinerary &tripBuddy)
 {
-    int n = 0;
-    for (NodeKelompok *k = hari->headKelompok; k != nullptr; k = k->next)
-        n++;
-    return n;
-}
-
-NodeKelompok *kelompokKe(NodeHari *hari, int nomor)
-{
-    NodeKelompok *k = hari->headKelompok;
-    for (int i = 1; k != nullptr && i < nomor; i++)
-        k = k->next;
-    return k;
-}
-
-// ---------- LAYAR KELOMPOK ----------
-
-void menuKelompok(ListItinerary &tripBuddy, NodeKelompok *kelompok)
-{
-    while (true)
+    while (true) // bisa isi beberapa destinasi sekaligus
     {
-        NodeHari *hari = tripBuddy.hariAktif;
-        cout << "\n" << GARIS;
-        cout << " HARI " << hari->hariKe << " (" << formatTanggal(hari->tanggal) << ") > Kelompok "
-             << kelompok->nama << "\n";
-        cout << GARIS;
-        kelompok->tampilkan();
-        cout << "------------------------------------------\n";
-        cout << " 1. Tambah destinasi\n";
-        cout << " 2. Hapus destinasi\n";
-        cout << " 3. Ubah urutan\n";
-        cout << " 4. Lihat destinasi berikutnya\n";
-        cout << " 5. Tandai selesai\n";
-        cout << " 6. Undo\n";
-        cout << " 0. Kembali\n";
-        string pilihan = inputTeks("Pilih: ");
-        cout << "\n";
-
-        int jumlah = kelompok->jumlahDestinasi();
-
-        if (pilihan == "0")
-        {
-            return;
-        }
-        else if (pilihan == "1")
-        {
-            while (true) // bisa isi beberapa destinasi sekaligus
-            {
-                string nama = inputTeks("Nama destinasi (Enter = selesai): ");
-                if (nama.empty())
-                    break;
-                tripBuddy.tambahDestinasi(kelompok, nama);
-            }
-        }
-        else if (pilihan == "6")
-        {
-            tripBuddy.undo();
-        }
-        else if (pilihan != "2" && pilihan != "3" && pilihan != "4" && pilihan != "5")
-        {
-            cout << "[!] Pilih angka 0 sampai 6.\n";
-        }
-        else if (jumlah == 0)
-        {
-            cout << "[!] Belum ada destinasi. Pilih 1 untuk menambah.\n";
-        }
-        else if (pilihan == "2")
-        {
-            int nomor = inputNomor("Hapus nomor", jumlah);
-            if (nomor != 0)
-                tripBuddy.hapusDestinasi(kelompok, nomor);
-        }
-        else if (pilihan == "3")
-        {
-            if (jumlah < 2)
-            {
-                cout << "[!] Butuh minimal 2 destinasi.\n";
-                continue;
-            }
-            int dari = inputNomor("Pindahkan destinasi nomor", jumlah);
-            if (dari == 0)
-                continue;
-            int ke = inputNomor("Ke urutan", jumlah);
-            if (ke != 0)
-                tripBuddy.ubahUrutan(kelompok, dari, ke);
-        }
-        else if (pilihan == "4")
-        {
-            tripBuddy.lihatBerikutnya(kelompok);
-        }
-        else
-        {
-            tripBuddy.tandaiSelesai(kelompok);
-        }
+        string destinasi = inputTeks("Nama destinasi (Enter = selesai): ");
+        if (destinasi.empty())
+            break;
+        tripBuddy.tambahDestinasi(destinasi);
     }
 }
 
-// ---------- LAYAR UTAMA ----------
-
-void tambahKelompok(ListItinerary &tripBuddy)
-{
-    string nama = inputTeks("Nama kelompok (Enter = batal): ");
-    if (nama.empty())
-        return;
-
-    if (tripBuddy.hariAktif->cariKelompok(nama) == nullptr)
-    {
-        string guide = inputTeks("Nama tour guide (Enter = batal): ");
-        if (guide.empty())
-            return;
-        tripBuddy.hariAktif->tambahKelompok(nama, guide);
-    }
-    menuKelompok(tripBuddy, tripBuddy.hariAktif->cariKelompok(nama));
-}
+// ---------- PINDAH HARI ----------
 
 void menuPindahHari(ListItinerary &tripBuddy)
 {
@@ -201,7 +98,7 @@ int main()
             tripBuddy.aturRentang(mulai, selesai);
     }
 
-    // LANGKAH 2: menu utama per hari
+    // LANGKAH 2: satu menu untuk hari yang sedang dibuka
     while (true)
     {
         NodeHari *hari = tripBuddy.hariAktif;
@@ -209,19 +106,16 @@ int main()
         cout << " HARI " << hari->hariKe << " dari " << tripBuddy.tailHari->hariKe
              << "  |  " << formatTanggal(hari->tanggal) << "\n";
         cout << GARIS;
-        if (hari->headKelompok == nullptr)
-            cout << "   (Belum ada kelompok, pilih 2 untuk menambah)\n";
-        for (NodeKelompok *k = hari->headKelompok; k != nullptr; k = k->next)
-        {
-            cout << "   Kelompok " << k->nama << " (Tour guide: " << k->tourGuide << ") - "
-                 << k->jumlahDestinasi() << " destinasi\n";
-        }
+        hari->tampilkan();
         cout << "------------------------------------------\n";
-        cout << " 1. Buka kelompok (kelola destinasi)\n";
-        cout << " 2. Tambah kelompok\n";
-        cout << " 3. Pindah hari\n";
-        cout << " 4. Undo\n";
-        cout << " 5. Tampilkan semua itinerary\n";
+        cout << " 1. Tambah destinasi\n";
+        cout << " 2. Hapus destinasi\n";
+        cout << " 3. Ubah urutan\n";
+        cout << " 4. Lihat destinasi berikutnya\n";
+        cout << " 5. Tandai selesai\n";
+        cout << " 6. Undo\n";
+        cout << " 7. Pindah hari\n";
+        cout << " 8. Tampilkan semua itinerary\n";
         cout << " 0. Keluar\n";
         string pilihan = inputTeks("Pilih: ");
         cout << "\n";
@@ -234,38 +128,59 @@ int main()
         }
         else if (pilihan == "1")
         {
-            int jumlah = jumlahKelompok(hari);
-            if (jumlah == 0)
-            {
-                cout << "[!] Belum ada kelompok. Pilih 2 untuk menambah.\n";
-                continue;
-            }
-            for (int i = 1; i <= jumlah; i++)
-                cout << " " << i << ". Kelompok " << kelompokKe(hari, i)->nama << "\n";
-            int nomor = inputNomor("Pilih kelompok", jumlah);
-            if (nomor != 0)
-                menuKelompok(tripBuddy, kelompokKe(hari, nomor));
+            tambahDestinasi(tripBuddy);
         }
         else if (pilihan == "2")
         {
-            tambahKelompok(tripBuddy);
+            int jumlah = hari->jumlahDestinasi();
+            if (jumlah == 0)
+            {
+                cout << "[!] Belum ada destinasi.\n";
+                continue;
+            }
+            int nomor = inputNomor("Hapus nomor", jumlah);
+            if (nomor != 0)
+                tripBuddy.hapusDestinasi(nomor);
         }
         else if (pilihan == "3")
         {
-            menuPindahHari(tripBuddy);
+            int jumlah = hari->jumlahDestinasi();
+            if (jumlah < 2)
+            {
+                cout << "[!] Butuh minimal 2 destinasi.\n";
+                continue;
+            }
+            int dari = inputNomor("Pindahkan destinasi nomor", jumlah);
+            if (dari == 0)
+                continue;
+            int ke = inputNomor("Ke urutan", jumlah);
+            if (ke != 0)
+                tripBuddy.ubahUrutan(dari, ke);
         }
         else if (pilihan == "4")
         {
-            tripBuddy.undo();
+            tripBuddy.lihatBerikutnya();
         }
         else if (pilihan == "5")
+        {
+            tripBuddy.tandaiSelesai();
+        }
+        else if (pilihan == "6")
+        {
+            tripBuddy.undo();
+        }
+        else if (pilihan == "7")
+        {
+            menuPindahHari(tripBuddy);
+        }
+        else if (pilihan == "8")
         {
             tripBuddy.tampilkanSemuaItinerary();
             inputTeks("Tekan Enter untuk kembali...");
         }
         else
         {
-            cout << "[!] Pilih angka 0 sampai 5.\n";
+            cout << "[!] Pilih angka 0 sampai 8.\n";
         }
     }
 

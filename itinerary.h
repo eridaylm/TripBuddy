@@ -113,31 +113,31 @@ struct ListItinerary
         hariAktif = hari;
     }
 
-    // ---------- KELOMPOK & DESTINASI (pada hari aktif) ----------
+    // ---------- DESTINASI (pada hari aktif) ----------
 
-    void tambahDestinasi(NodeKelompok *kelompok, string namaDestinasi)
+    void tambahDestinasi(string namaDestinasi)
     {
-        int posisi = kelompok->jumlahDestinasi() + 1;
-        kelompok->sisipDestinasi(namaDestinasi, "Belum", posisi);
-        riwayat.push(TAMBAH, kelompok, namaDestinasi, posisi);
-        cout << "[+] \"" << namaDestinasi << "\" ditambahkan ke Kelompok " << kelompok->nama << ".\n";
+        int posisi = hariAktif->jumlahDestinasi() + 1;
+        hariAktif->sisipDestinasi(namaDestinasi, "Belum", posisi);
+        riwayat.push(TAMBAH, hariAktif, namaDestinasi, posisi);
+        cout << "[+] \"" << namaDestinasi << "\" ditambahkan ke HARI " << hariAktif->hariKe << ".\n";
     }
 
-    void hapusDestinasi(NodeKelompok *kelompok, int posisi)
+    void hapusDestinasi(int posisi)
     {
-        NodeDestinasi *target = kelompok->destinasiKe(posisi);
+        NodeDestinasi *target = hariAktif->destinasiKe(posisi);
         if (target == nullptr)
             return;
         string nama = target->nama;
         string status = target->status;
-        kelompok->hapusKe(posisi);
-        riwayat.push(HAPUS, kelompok, nama, posisi, status);
+        hariAktif->hapusKe(posisi);
+        riwayat.push(HAPUS, hariAktif, nama, posisi, status);
         cout << "[-] \"" << nama << "\" dihapus (bisa dikembalikan lewat Undo).\n";
     }
 
-    void ubahUrutan(NodeKelompok *kelompok, int dari, int ke)
+    void ubahUrutan(int dari, int ke)
     {
-        int jumlah = kelompok->jumlahDestinasi();
+        int jumlah = hariAktif->jumlahDestinasi();
         if (dari < 1 || dari > jumlah || ke < 1 || ke > jumlah)
         {
             cout << "[!] Nomor urutan harus 1 sampai " << jumlah << ".\n";
@@ -148,26 +148,26 @@ struct ListItinerary
             cout << "[!] Posisinya sama, tidak ada yang diubah.\n";
             return;
         }
-        string nama = kelompok->destinasiKe(dari)->nama;
-        kelompok->pindahUrutan(dari, ke);
-        riwayat.push(PINDAH, kelompok, nama, dari, "Belum", ke);
+        string nama = hariAktif->destinasiKe(dari)->nama;
+        hariAktif->pindahUrutan(dari, ke);
+        riwayat.push(PINDAH, hariAktif, nama, dari, "Belum", ke);
         cout << "[~] \"" << nama << "\" dipindah ke urutan " << ke << ".\n";
     }
 
-    void lihatBerikutnya(NodeKelompok *kelompok)
+    void lihatBerikutnya()
     {
-        if (kelompok->antrian.kosong())
+        if (hariAktif->antrian.kosong())
         {
             cout << "Tidak ada destinasi yang menunggu dikunjungi.\n";
             return;
         }
-        cout << "Destinasi berikutnya: " << kelompok->antrian.front->data->nama << "\n";
+        cout << "Destinasi berikutnya: " << hariAktif->antrian.front->data->nama << "\n";
     }
 
     // yang ditandai selalu destinasi paling depan di antrian (FIFO)
-    void tandaiSelesai(NodeKelompok *kelompok)
+    void tandaiSelesai()
     {
-        NodeDestinasi *target = kelompok->antrian.dequeue();
+        NodeDestinasi *target = hariAktif->antrian.dequeue();
         if (target == nullptr)
         {
             cout << "[!] Tidak ada destinasi yang menunggu dikunjungi.\n";
@@ -176,9 +176,9 @@ struct ListItinerary
         target->status = "Selesai";
 
         int posisi = 1;
-        for (NodeDestinasi *temp = kelompok->head; temp != target; temp = temp->next)
+        for (NodeDestinasi *temp = hariAktif->head; temp != target; temp = temp->next)
             posisi++;
-        riwayat.push(SELESAI, kelompok, target->nama, posisi);
+        riwayat.push(SELESAI, hariAktif, target->nama, posisi);
         cout << "[v] \"" << target->nama << "\" selesai dikunjungi.\n";
     }
 

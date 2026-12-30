@@ -2,80 +2,151 @@
 #define HARI_H
 
 #include "tanggal.h"
-#include "kelompok.h"
+#include "destinasi.h"
+#include "antrian.h"
 
-// satu tanggal dalam rentang perjalanan, bisa punya banyak kelompok
+// satu tanggal perjalanan (node SLL), punya daftar destinasi sendiri (DLL)
+// dan antrian kunjungan sendiri (Queue)
 struct NodeHari
 {
     Tanggal tanggal;
     int hariKe;
-    NodeKelompok *headKelompok;
+    NodeDestinasi *head;
+    NodeDestinasi *tail;
+    Antrian antrian;
     NodeHari *next;
 
     NodeHari(Tanggal tgl, int urutan)
     {
         tanggal = tgl;
         hariKe = urutan;
-        headKelompok = nullptr;
+        head = nullptr;
+        tail = nullptr;
         next = nullptr;
     }
 
-    NodeKelompok *cariKelompok(string nama)
+    int jumlahDestinasi()
     {
-        NodeKelompok *temp = headKelompok;
-        while (temp != nullptr && temp->nama != nama)
-        {
+        int n = 0;
+        for (NodeDestinasi *temp = head; temp != nullptr; temp = temp->next)
+            n++;
+        return n;
+    }
+
+    // posisi mulai dari 1
+    NodeDestinasi *destinasiKe(int posisi)
+    {
+        NodeDestinasi *temp = head;
+        for (int i = 1; temp != nullptr && i < posisi; i++)
             temp = temp->next;
-        }
         return temp;
     }
 
-    void tambahKelompok(string nama, string tourGuide)
+    // lepas node dari DLL (node belum di-delete)
+    void lepas(NodeDestinasi *target)
     {
-        if (cariKelompok(nama) != nullptr)
-        {
-            cout << "[!] Kelompok " << nama << " sudah ada di tanggal " << formatTanggal(tanggal) << ".\n";
-            return;
-        }
-
-        NodeKelompok *baru = new NodeKelompok(nama, tourGuide);
-        if (headKelompok == nullptr)
-        {
-            headKelompok = baru;
-        }
+        if (target->prev != nullptr)
+            target->prev->next = target->next;
         else
+            head = target->next;
+
+        if (target->next != nullptr)
+            target->next->prev = target->prev;
+        else
+            tail = target->prev;
+
+        target->prev = target->next = nullptr;
+    }
+
+    // pasang node di posisi tertentu, lewat ujung = taruh di belakang
+    void sisipkan(NodeDestinasi *baru, int posisi)
+    {
+        NodeDestinasi *setelah = destinasiKe(posisi); // node yang akan digeser
+        if (head == nullptr)
         {
-            NodeKelompok *temp = headKelompok;
-            while (temp->next != nullptr)
-            {
-                temp = temp->next;
-            }
-            temp->next = baru;
+            head = tail = baru;
         }
-        cout << "[+] Kelompok " << nama << " (guide: " << tourGuide << ") dibuat pada "
-             << formatTanggal(tanggal) << ".\n";
+        else if (setelah == nullptr) // di belakang
+        {
+            tail->next = baru;
+            baru->prev = tail;
+            tail = baru;
+        }
+        else // di depan atau di tengah
+        {
+            baru->next = setelah;
+            baru->prev = setelah->prev;
+            if (setelah->prev != nullptr)
+                setelah->prev->next = baru;
+            else
+                head = baru;
+            setelah->prev = baru;
+        }
+    }
+
+    // isi ulang Queue dari DLL, hanya yang statusnya "Belum"
+    void susunAntrian()
+    {
+        antrian.kosongkan();
+        for (NodeDestinasi *temp = head; temp != nullptr; temp = temp->next)
+        {
+            if (temp->status == "Belum")
+                antrian.enqueue(temp);
+        }
+    }
+
+    void sisipDestinasi(string namaDestinasi, string status, int posisi)
+    {
+        NodeDestinasi *baru = new NodeDestinasi(namaDestinasi);
+        baru->status = status;
+        sisipkan(baru, posisi);
+        susunAntrian();
+    }
+
+    void hapusKe(int posisi)
+    {
+        NodeDestinasi *target = destinasiKe(posisi);
+        if (target == nullptr)
+            return;
+        lepas(target);
+        delete target;
+        susunAntrian();
+    }
+
+    void pindahUrutan(int dari, int ke)
+    {
+        NodeDestinasi *target = destinasiKe(dari);
+        if (target == nullptr)
+            return;
+        lepas(target);
+        sisipkan(target, ke);
+        susunAntrian();
     }
 
     void tampilkan()
     {
         cout << ">> HARI " << hariKe << " - " << formatTanggal(tanggal) << "\n";
-        if (headKelompok == nullptr)
+        if (head == nullptr)
         {
-            cout << "   (Belum ada kelompok)\n";
+            cout << "   (Belum ada destinasi)\n";
             return;
         }
-        for (NodeKelompok *temp = headKelompok; temp != nullptr; temp = temp->next)
+
+        int urutan = 1;
+        for (NodeDestinasi *temp = head; temp != nullptr; temp = temp->next)
         {
-            temp->tampilkan();
+            cout << "   " << urutan++ << ". " << temp->nama
+                 << " [" << temp->status << "]\n";
         }
     }
 
     ~NodeHari()
     {
-        while (headKelompok != nullptr)
+        antrian.kosongkan();
+        while (head != nullptr)
         {
-            NodeKelompok *hapus = headKelompok;
-            headKelompok = headKelompok->next;
+            NodeDestinasi *hapus = head;
+            head = head->next;
             delete hapus;
         }
     }

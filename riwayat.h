@@ -1,7 +1,7 @@
 #ifndef RIWAYAT_H
 #define RIWAYAT_H
 
-#include "kelompok.h"
+#include "hari.h"
 
 enum JenisAksi
 {
@@ -15,7 +15,7 @@ enum JenisAksi
 struct NodeAksi
 {
     JenisAksi jenis;
-    NodeKelompok *kelompok;
+    NodeHari *hari;
     string nama;   // nama destinasi
     string status; // status sebelum dihapus
     int posisi;    // posisi asal
@@ -38,10 +38,10 @@ struct Riwayat
         return top == nullptr;
     }
 
-    void push(JenisAksi jenis, NodeKelompok *kelompok, string nama, int posisi,
+    void push(JenisAksi jenis, NodeHari *hari, string nama, int posisi,
               string status = "Belum", int posisiBaru = 0)
     {
-        top = new NodeAksi{jenis, kelompok, nama, status, posisi, posisiBaru, top};
+        top = new NodeAksi{jenis, hari, nama, status, posisi, posisiBaru, top};
     }
 
     void undo()
@@ -54,30 +54,30 @@ struct Riwayat
 
         NodeAksi *aksi = top; // pop
         top = top->next;
-        NodeKelompok *k = aksi->kelompok;
+        NodeHari *h = aksi->hari;
 
         if (aksi->jenis == TAMBAH)
         {
-            k->hapusKe(aksi->posisi);
+            h->hapusKe(aksi->posisi);
             cout << "[<] Batal tambah \"" << aksi->nama << "\"";
         }
         else if (aksi->jenis == HAPUS)
         {
-            k->sisipDestinasi(aksi->nama, aksi->status, aksi->posisi);
+            h->sisipDestinasi(aksi->nama, aksi->status, aksi->posisi);
             cout << "[<] Batal hapus \"" << aksi->nama << "\"";
         }
         else if (aksi->jenis == PINDAH)
         {
-            k->pindahUrutan(aksi->posisiBaru, aksi->posisi);
+            h->pindahUrutan(aksi->posisiBaru, aksi->posisi);
             cout << "[<] Batal ubah urutan \"" << aksi->nama << "\"";
         }
         else
         {
-            k->destinasiKe(aksi->posisi)->status = "Belum";
-            k->susunAntrian();
+            h->destinasiKe(aksi->posisi)->status = "Belum";
+            h->susunAntrian();
             cout << "[<] Batal tandai selesai \"" << aksi->nama << "\"";
         }
-        cout << " di Kelompok " << k->nama << ".\n";
+        cout << " di HARI " << h->hariKe << ".\n";
         delete aksi;
     }
 
