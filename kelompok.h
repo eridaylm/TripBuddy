@@ -2,15 +2,17 @@
 #define KELOMPOK_H
 
 #include "destinasi.h"
+#include "antrian.h"
 
-// satu kelompok wisata dalam satu tanggal, punya tour guide sendiri
-// dan daftar destinasi sendiri (DLL)
+// satu kelompok wisata dalam satu tanggal, punya tour guide sendiri,
+// daftar destinasi sendiri (DLL), dan antrian kunjungan sendiri (Queue)
 struct NodeKelompok
 {
     string nama;
     string tourGuide;
     NodeDestinasi *head;
     NodeDestinasi *tail;
+    Antrian antrian;
     NodeKelompok *next;
 
     NodeKelompok(string namaKelompok, string guide)
@@ -22,42 +24,38 @@ struct NodeKelompok
         next = nullptr;
     }
 
-    void tambahDestinasi(string namaDestinasi)
+    int jumlahDestinasi()
     {
-        NodeDestinasi *baru = new NodeDestinasi(namaDestinasi);
-
-        if (head == nullptr)
-        {
-            head = tail = baru;
-        }
-        else
-        {
-            tail->next = baru;
-            baru->prev = tail;
-            tail = baru;
-        }
-        cout << "[+] \"" << namaDestinasi << "\" ditambahkan ke Kelompok " << nama << ".\n";
+        int n = 0;
+        for (NodeDestinasi *temp = head; temp != nullptr; temp = temp->next)
+            n++;
+        return n;
     }
 
-    NodeDestinasi *cariDestinasi(string namaDestinasi)
+    // posisi mulai dari 1
+    NodeDestinasi *destinasiKe(int posisi)
     {
         NodeDestinasi *temp = head;
-        while (temp != nullptr && temp->nama != namaDestinasi)
-        {
+        for (int i = 1; temp != nullptr && i < posisi; i++)
             temp = temp->next;
-        }
         return temp;
     }
 
-    void hapusDestinasi(string namaDestinasi)
+    // posisi destinasi pertama dengan nama tsb, 0 kalau tidak ada
+    int posisiDestinasi(string namaDestinasi)
     {
-        NodeDestinasi *target = cariDestinasi(namaDestinasi);
-        if (target == nullptr)
+        int posisi = 1;
+        for (NodeDestinasi *temp = head; temp != nullptr; temp = temp->next, posisi++)
         {
-            cout << "[!] \"" << namaDestinasi << "\" tidak ada di Kelompok " << nama << ".\n";
-            return;
+            if (temp->nama == namaDestinasi)
+                return posisi;
         }
+        return 0;
+    }
 
+    // lepas node dari DLL (node belum di-delete)
+    void lepas(NodeDestinasi *target)
+    {
         if (target->prev != nullptr)
             target->prev->next = target->next;
         else
@@ -68,19 +66,72 @@ struct NodeKelompok
         else
             tail = target->prev;
 
-        delete target;
-        cout << "[-] \"" << namaDestinasi << "\" dihapus dari Kelompok " << nama << ".\n";
+        target->prev = target->next = nullptr;
     }
 
-    void tandaiSelesai(string namaDestinasi)
+    // pasang node di posisi tertentu, lewat ujung = taruh di belakang
+    void sisipkan(NodeDestinasi *baru, int posisi)
     {
-        NodeDestinasi *target = cariDestinasi(namaDestinasi);
-        if (target == nullptr)
+        NodeDestinasi *setelah = destinasiKe(posisi); // node yang akan digeser
+        if (head == nullptr)
         {
-            cout << "[!] \"" << namaDestinasi << "\" tidak ada di Kelompok " << nama << ".\n";
-            return;
+            head = tail = baru;
         }
-        target->status = "Selesai";
+        else if (setelah == nullptr) // di belakang
+        {
+            tail->next = baru;
+            baru->prev = tail;
+            tail = baru;
+        }
+        else // di depan atau di tengah
+        {
+            baru->next = setelah;
+            baru->prev = setelah->prev;
+            if (setelah->prev != nullptr)
+                setelah->prev->next = baru;
+            else
+                head = baru;
+            setelah->prev = baru;
+        }
+    }
+
+    // isi ulang Queue dari DLL, hanya yang statusnya "Belum"
+    void susunAntrian()
+    {
+        antrian.kosongkan();
+        for (NodeDestinasi *temp = head; temp != nullptr; temp = temp->next)
+        {
+            if (temp->status == "Belum")
+                antrian.enqueue(temp);
+        }
+    }
+
+    void sisipDestinasi(string namaDestinasi, string status, int posisi)
+    {
+        NodeDestinasi *baru = new NodeDestinasi(namaDestinasi);
+        baru->status = status;
+        sisipkan(baru, posisi);
+        susunAntrian();
+    }
+
+    void hapusKe(int posisi)
+    {
+        NodeDestinasi *target = destinasiKe(posisi);
+        if (target == nullptr)
+            return;
+        lepas(target);
+        delete target;
+        susunAntrian();
+    }
+
+    void pindahUrutan(int dari, int ke)
+    {
+        NodeDestinasi *target = destinasiKe(dari);
+        if (target == nullptr)
+            return;
+        lepas(target);
+        sisipkan(target, ke);
+        susunAntrian();
     }
 
     void tampilkan()
@@ -102,6 +153,7 @@ struct NodeKelompok
 
     ~NodeKelompok()
     {
+        antrian.kosongkan();
         while (head != nullptr)
         {
             NodeDestinasi *hapus = head;
